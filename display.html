@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Certificate Verification — اللجنة الوطنية لدعم الحياة</title>
+  <style>
+    :root {
+      --bg-dark: #06252c;
+      --bg-white: #ffffff;
+      --ink-dark: #06252c;
+      --ink-gray: #4b5563;
+      --line-light: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #ffffff;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* ==================== الجزء العلوي الأبيض ==================== */
+    .white-top-section {
+      background-color: var(--bg-white);
+      color: var(--ink-dark);
+      padding: 16px 20px 64px;
+      position: relative;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      direction: ltr;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-brand-text {
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .top-brand-en {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+
+    .top-brand-ar {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      margin-top: 2px;
+    }
+
+    .menu-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 30px;
+      height: 3.5px;
+      background-color: #111827;
+      border-radius: 1px;
+    }
+
+    .quick-drawer {
+      display: none;
+      max-width: 540px;
+      margin: 12px auto 0;
+      background: #06252c;
+      border-radius: 6px;
+      padding: 14px 16px;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .quick-drawer.open {
+      display: block;
+    }
+
+    .quick-drawer a {
+      display: block;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 14px;
+    }
+
+    .quick-drawer a:last-child {
+      border-bottom: none;
+    }
+
+    .hero-verification-title {
+      max-width: 540px;
+      margin: 56px auto 0;
+      text-align: center;
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--ink-dark);
+      direction: ltr;
+    }
+
+    /* ==================== تفاصيل الشهادة (مخفية افتراضياً حتى التحقق) ==================== */
+    .details-white-section {
+      display: none;
+      background-color: var(--bg-white);
+      color: var(--ink-gray);
+      padding: 40px 24px 48px;
+      border-top: 1px solid #f1f5f9;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .details-white-section.visible {
+      display: block;
+      animation: fadeInDetails 0.3s ease-out;
+    }
+
+    @keyframes fadeInDetails {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .details-inner {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .details-heading {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--ink-dark);
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line-light);
+      margin-bottom: 26px;
+    }
+
+    .detail-row-item {
+      font-size: 17px;
+      line-height: 1.55;
+      margin-bottom: 20px;
+      color: #6b7280;
+    }
+
+    .detail-row-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-label {
+      font-weight: 700;
+      color: #6b7280;
+    }
+
+    .detail-value {
+      font-weight: 500;
+      color: #111827;
+    }
+
+    .detail-value.active-status {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    /* ==================== الجزء الداكن السفلي ==================== */
+    .dark-section-wrap {
+      position: relative;
+      background-color: var(--bg-dark);
+      padding: 48px 22px 30px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .bg-arc {
+      position: fixed;
+      top: 56%;
+      left: -160px;
+      width: 440px;
+      height: 440px;
+      border-radius: 50%;
+      border: 3px solid rgba(175, 165, 35, 0.26);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .content-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 54px;
+      direction: ltr;
+    }
+
+    .brand-titles {
+      text-align: left;
+    }
+
+    .brand-titles .en-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .brand-titles .ar-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #f3f6f7;
+      margin-top: 2px;
+    }
+
+    h2.section-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 16px;
+      margin-top: 34px;
+      text-align: right;
+    }
+
+    h2.section-title.first-title {
+      margin-top: 0;
+    }
+
+    .about-text {
+      font-size: 15px;
+      color: #f1f5f6;
+      text-align: right;
+      margin-bottom: 12px;
+    }
+
+    .about-dot-line {
+      font-size: 15px;
+      color: #f1f5f6;
+      text-align: right;
+      margin-bottom: 18px;
+    }
+
+    /* المربع الأبيض المضبوط بدقة لبقاء النصوص داخل الحدود */
+    .org-badge-box {
+      background-color: #ffffff;
+      border-radius: 2px;
+      padding: 8px 14px 8px 10px;
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      direction: rtl;
+      overflow: hidden;
+    }
+
+    .org-badge-texts {
+      direction: ltr;
+      text-align: left;
+      flex: 1;
+      min-width: 0;
+      line-height: 1.1;
+      overflow: hidden;
+    }
+
+    .org-badge-texts .org-en {
+      color: #0b2c3d;
+      font-size: clamp(15px, 4.4vw, 20px);
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      display: block;
+    }
+
+    .org-badge-texts .org-ar {
+      color: #2f5d73;
+      font-size: clamp(13px, 3.8vw, 16px);
+      font-weight: 700;
+      margin-top: 3px;
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      direction: rtl;
+      text-align: left;
+      word-spacing: 3px;
+      transform: skewX(-6deg);
+      transform-origin: left center;
+    }
+
+    .read-more-wrap {
+      text-align: left;
+      margin-bottom: 24px;
+    }
+
+    .read-more-link {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 12px;
+      text-align: right;
+    }
+
+    .nav-list li a {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 15px;
+      display: inline-block;
+    }
+
+    /* قسم اتصل بنا وما يليه */
+    .support-heading-under {
+      text-align: right;
+      font-size: 27px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 6px 0 22px;
+      line-height: 1.2;
+    }
+
+    .contact-block {
+      margin-bottom: 20px;
+      text-align: right;
+    }
+
+    .contact-role {
+      font-size: 15px;
+      color: #ffffff;
+      text-align: right;
+      margin-bottom: 4px;
+    }
+
+    .contact-email-line {
+      font-size: 16px;
+      font-weight: 500;
+      color: #ffffff;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .contact-email-line a {
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .mail-icon {
+      display: inline-block;
+      margin-right: 4px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .location-lines {
+      font-size: 16px;
+      line-height: 1.75;
+      color: #ffffff;
+      text-align: right;
+      margin-bottom: 24px;
+    }
+
+    .phone-number {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      text-align: right;
+      margin-top: 6px;
+      margin-bottom: 26px;
+    }
+
+    /* ==================== قسم التحقق من شهادة إلكترونية ==================== */
+    .verify-section {
+      margin-top: 24px;
+      margin-bottom: 46px;
+      text-align: right;
+    }
+
+    .verify-desc {
+      font-size: 15px;
+      color: #f1f5f6;
+      margin-bottom: 18px;
+      line-height: 1.7;
+      text-align: right;
+    }
+
+    .verify-input {
+      width: 100%;
+      height: 52px;
+      background-color: #ffffff;
+      color: #111827;
+      border: none;
+      border-radius: 2px;
+      padding: 0 16px;
+      font-size: 16px;
+      text-align: right;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .verify-input::placeholder {
+      color: #6b7280;
+    }
+
+    .verify-btn {
+      width: 100%;
+      height: 54px;
+      background-color: #ffffff;
+      color: #111827;
+      border: none;
+      border-radius: 2px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .verify-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .verify-feedback {
+      margin-top: 14px;
+      font-size: 14px;
+      min-height: 22px;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .verify-feedback.ok {
+      color: #6ee7b7;
+    }
+
+    .verify-feedback.err {
+      color: #fca5a5;
+    }
+
+    .site-footer {
+      text-align: center;
+      padding-top: 12px;
+      padding-bottom: 24px;
+    }
+
+    .copyright-line {
+      font-size: 14px;
+      color: #e5e7eb;
+      direction: ltr;
+      margin-bottom: 6px;
+    }
+
+    .powered-line {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      direction: ltr;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <!-- البداية البيضاء -->
+  <section class="white-top-section" id="top">
+    <div class="top-bar">
+      <div class="top-brand">
+        <svg width="56" height="46" viewBox="0 0 110 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M55 83C55 83 10 54 10 25C10 12 20 4 32 4C41 4 49 9 55 17C61 9 69 4 78 4C90 4 100 12 100 25C100 54 55 83 55 83Z" stroke="#e31b23" stroke-width="5.5" fill="none"/>
+          <path d="M31 44V24" stroke="#1ea653" stroke-width="3" stroke-linecap="round"/>
+          <path d="M31 24C25 20 20 22 17 26" stroke="#1ea653" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M31 24C36 19 42 21 45 25" stroke="#1ea653" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M31 25C26 25 21 28 19 32" stroke="#1ea653" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M31 25C36 25 41 28 43 32" stroke="#1ea653" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M22 52H42L47 41L54 63L61 36L67 52H86" stroke="#e31b23" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="top-brand-text">
+          <div class="top-brand-en">National Life Support Committee</div>
+          <div class="top-brand-ar">اللجنه الوطنية لدعم الحياة</div>
+        </div>
+      </div>
+
+      <button type="button" class="menu-btn" id="menuToggleBtn" aria-label="القائمة">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <div class="quick-drawer" id="quickDrawer">
+      <a href="#verify-box">التحقق من شهادة إلكترونية</a>
+      <a href="#about-section">معلومات عنا</a>
+      <a href="#contact-section">اتصل بنا</a>
+    </div>
+
+    <h1 class="hero-verification-title">
+      Certificate<br />
+      Verification
+    </h1>
+  </section>
+
+  <!-- تفاصيل الشهادة (تظهر فقط عند إدخال رمز التحقق الصحيح) -->
+  <section class="details-white-section" id="cert-details" aria-live="polite">
+    <div class="details-inner">
+      <h2 class="details-heading">
+        Certificate<br />
+        Details
+      </h2>
+
+      <div class="detail-row-item">
+        <span class="detail-label">Certificate Holder Name:</span>
+        <span class="detail-value" id="dHolder"></span>
+      </div>
+
+      <div class="detail-row-item">
+        <span class="detail-label">Course Name:</span>
+        <span class="detail-value" id="dCourse"></span>
+      </div>
+
+      <div class="detail-row-item">
+        <span class="detail-label">Training Center:</span>
+        <span class="detail-value" id="dCenter"></span>
+      </div>
+
+      <div class="detail-row-item">
+        <span class="detail-label">Certificate Valid From:</span>
+        <span class="detail-value" id="dValidFrom"></span>
+      </div>
+
+      <div class="detail-row-item">
+        <span class="detail-label">Certificate Expiry Date:</span>
+        <span class="detail-value" id="dExpiry"></span>
+      </div>
+
+      <div class="detail-row-item">
+        <span class="detail-label">Certificate Status:</span>
+        <span class="detail-value active-status" id="dStatus"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- الجزء الداكن السفلي -->
+  <div class="bg-arc" aria-hidden="true"></div>
+
+  <main class="dark-section-wrap">
+    <div class="content-layer">
+      <header class="brand-header">
+        <svg width="86" height="72" viewBox="0 0 110 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار اللجنة الوطنية لدعم الحياة">
+          <path d="M55 83C55 83 10 54 10 25C10 12 20 4 32 4C41 4 49 9 55 17C61 9 69 4 78 4C90 4 100 12 100 25C100 54 55 83 55 83Z" stroke="#e31b23" stroke-width="5.5" fill="none"/>
+          <path d="M31 44V24" stroke="#1ea653" stroke-width="3" stroke-linecap="round"/>
+          <path d="M31 24C25 20 20 22 17 26" stroke="#1ea653" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M31 24C36 19 42 21 45 25" stroke="#1ea653" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M31 25C26 25 21 28 19 32" stroke="#1ea653" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M31 25C36 25 41 28 43 32" stroke="#1ea653" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M22 52H42L47 41L54 63L61 36L67 52H86" stroke="#e31b23" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <div class="brand-titles">
+          <div class="en-title">National Life Support Committee</div>
+          <div class="ar-title">اللجنه الوطنية لدعم الحياة</div>
+        </div>
+      </header>
+
+      <section id="about-section">
+        <h2 class="section-title first-title">معلومات عنا</h2>
+        <p class="about-text">
+          جمعية القلب السعودية، والتي تسمى فيما بعد "الجمعية" معترف بها في مقرها وقد يكون لديها المزيد من الفروع في مواقع أخرى إذا لزم الأمر.
+        </p>
+        <p class="about-dot-line">.تقدم وتطور التفكير العلمي في تخصص الجمعية</p>
+
+        <!-- المربع الأبيض المحدث -->
+        <div class="org-badge-box">
+          <svg width="74" height="50" viewBox="0 0 110 74" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار جمعية القلب السعودية" style="flex-shrink:0;">
+            <path d="M56 64C56 64 12 41 12 20C12 10 20 4 30 4C39 4 47 9 54 17C61 9 69 4 79 4C91 4 99 11 99 22C99 27 97 32 94 36" stroke="#e31b23" stroke-width="4.6" stroke-linecap="round" fill="none"/>
+            <path d="M32 34L27 17" stroke="#1ea653" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M27 17C22 14 17 16 14 20" stroke="#1ea653" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M27 17C32 13 38 15 41 19" stroke="#1ea653" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M27 18C22 18 17 21 15 25" stroke="#1ea653" stroke-width="2" stroke-linecap="round"/>
+            <path d="M27 18C32 18 37 21 39 25" stroke="#1ea653" stroke-width="2" stroke-linecap="round"/>
+            <path d="M31 36L41 29L48 41L56 26L65 34L93 17" stroke="#e31b23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <div class="org-badge-texts">
+            <div class="org-en">Saudi Heart Association</div>
+            <div class="org-ar">جمعية القلب السعودية</div>
+          </div>
+        </div>
+
+        <div class="read-more-wrap">
+          <a href="#verify-box" class="read-more-link">اقرأ أكثر</a>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">الدورات المطلوبة</h2>
+        <ul class="nav-list">
+          <li><a href="#verify-box">دعم الحياة الأساسي</a></li>
+          <li><a href="#verify-box">دعم الحياة القلبي المتقدم</a></li>
+          <li><a href="#verify-box">دعم الحياة المتقدم للأطفال</a></li>
+          <li><a href="#verify-box">دورة الإنعاش القلبي الرئوي للأطفال حديثي الولادة</a></li>
+          <li><a href="#verify-box">دورة الإسعافات الأولية</a></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="section-title">روابط سريعة</h2>
+        <ul class="nav-list">
+          <li><a href="#top">الصفحة الرئيسية</a></li>
+          <li><a href="#verify-box">الدورات</a></li>
+          <li><a href="#verify-box">دورات أونلاين</a></li>
+          <li><a href="#verify-box">مراكز التدريب</a></li>
+          <li><a href="#verify-box">اعتماد مركز تدريب</a></li>
+          <li><a href="#verify-box">Browse for old cpr website</a></li>
+          <li><a href="#verify-box">For Instructors and Coordinator</a></li>
+          <li><a href="#verify-box">RIEH Course</a></li>
+        </ul>
+      </section>
+
+      <section id="contact-section">
+        <h2 class="section-title">اتصل بنا</h2>
+        <div class="support-heading-under">Support</div>
+
+        <h2 class="section-title">مساعدة سريعة</h2>
+
+        <div class="contact-block">
+          <div class="contact-role">رئيس اللجنة الوطنية للإنعاش القلبي الرئوي</div>
+          <div class="contact-email-line">
+            <a href="mailto:cprchairman@sha.org.sa">cprchairman@sha.org.sa</a> <span class="mail-icon">✉</span>
+          </div>
+        </div>
+
+        <div class="contact-block">
+          <div class="contact-role">فريق التسجيل بدورات الإنعاش القلبي الرئوي</div>
+          <div class="contact-email-line">
+            <a href="mailto:cprregistration@sha.org.sa">cprregistration@sha.org.sa</a> <span class="mail-icon">✉</span>
+          </div>
+        </div>
+
+        <div class="contact-block">
+          <div class="contact-role">فريق التشغيل</div>
+          <div class="contact-email-line">
+            <a href="mailto:cproperation@sha.org.sa">cproperation@sha.org.sa</a> <span class="mail-icon">✉</span>
+          </div>
+        </div>
+
+        <div class="contact-block">
+          <div class="contact-role">فريق الفعاليات</div>
+          <div class="contact-email-line">
+            <a href="mailto:cprevents@sha.org.sa">cprevents@sha.org.sa</a> <span class="mail-icon">✉</span>
+          </div>
+        </div>
+
+        <div class="contact-block">
+          <div class="contact-role">مكتب المساعدة</div>
+          <div class="contact-email-line">
+            <a href="mailto:cprhelpdesk@sha.org.sa">cprhelpdesk@sha.org.sa</a> <span class="mail-icon">✉</span>
+          </div>
+        </div>
+
+        <h2 class="section-title">الموقع</h2>
+        <div class="location-lines">
+          Az Zahra, MPQM+839, Al Hanouf Building, Al Ihsa Street, Al"<br />
+          " Malaz, Riyadh 12811
+        </div>
+
+        <h2 class="section-title">اتصل بنا</h2>
+        <div class="phone-number" dir="ltr" style="text-align:right;">+966 92 000 0742</div>
+      </section>
+
+      <section class="verify-section" id="verify-box">
+        <h2 class="section-title">التحقق من شهادة إلكترونية</h2>
+        <p class="verify-desc">
+          أدخل الرقم التسلسلي الخاص بالشهادة الإلكترونية في الخانة وانقر على زر التحقق للتحقق من الشهادة
+        </p>
+
+        <input
+          type="text"
+          id="certIdInput"
+          class="verify-input"
+          placeholder="Enter eCertificate ID"
+          autocomplete="off"
+        />
+
+        <button type="button" id="verifyBtn" class="verify-btn">
+          <span>تحقق</span>
+          <span aria-hidden="true">⍰</span>
+        </button>
+
+        <div id="verifyFeedback" class="verify-feedback" aria-live="polite"></div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="copyright-line">Copyright © 2026 Saudi Heart Association</div>
+        <div class="powered-line">
+          <span>Powered &amp; Owned</span>
+          <span>By Konoz Retaj IT</span>
+          <svg width="26" height="22" viewBox="0 0 36 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M4 5L14 15L4 25" stroke="#00a8e8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13 5L23 15L13 25" stroke="#00a8e8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23 5H30C32.2 5 34 6.8 34 9V11C34 13.2 32.2 15 30 15H23V5Z" stroke="#00a8e8" stroke-width="2.5"/>
+            <path d="M23 15L33 25" stroke="#00a8e8" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    const menuToggleBtn = document.getElementById("menuToggleBtn");
+    const quickDrawer = document.getElementById("quickDrawer");
+    menuToggleBtn.addEventListener("click", () => {
+      quickDrawer.classList.toggle("open");
+    });
+
+    const params = new URLSearchParams(window.location.search);
+
+    const certDetailsSection = document.getElementById("cert-details");
+    const certIdInput = document.getElementById("certIdInput");
+    const verifyBtn = document.getElementById("verifyBtn");
+    const verifyFeedback = document.getElementById("verifyFeedback");
+
+    function verifyCertificate() {
+      const enteredCode = certIdInput.value.trim();
+
+      if (!enteredCode) {
+        certDetailsSection.classList.remove("visible");
+        verifyFeedback.className = "verify-feedback err";
+        verifyFeedback.textContent = "يرجى إدخال الرقم التسلسلي للشهادة أولاً.";
+        certIdInput.focus();
+        return;
+      }
+
+      const expectedCode = (params.get("code") || "").trim();
+
+      if (!expectedCode) {
+        certDetailsSection.classList.remove("visible");
+        verifyFeedback.className = "verify-feedback err";
+        verifyFeedback.textContent = "هذا الرابط لا يحتوي على بيانات شهادة مسجلة. يرجى فتح الرابط من الباركود المُنشأ من ملف المدخلات.";
+        return;
+      }
+
+      if (enteredCode === expectedCode) {
+        document.getElementById("dHolder").textContent = params.get("holder") || "-";
+        document.getElementById("dCourse").textContent = params.get("course") || "-";
+        document.getElementById("dCenter").textContent = params.get("center") || "-";
+        document.getElementById("dValidFrom").textContent = params.get("from") || "-";
+        document.getElementById("dExpiry").textContent = params.get("expiry") || "-";
+        document.getElementById("dStatus").textContent = params.get("status") || "Active";
+
+        certDetailsSection.classList.add("visible");
+        verifyFeedback.className = "verify-feedback ok";
+        verifyFeedback.textContent = "تم التحقق بنجاح — الشهادة موجودة وصحيحة.";
+        certDetailsSection.scrollIntoView({ behavior: "smooth" });
+      } else {
+        certDetailsSection.classList.remove("visible");
+        verifyFeedback.className = "verify-feedback err";
+        verifyFeedback.textContent = "رمز التحقق غير مطابق للبيانات المسجلة في هذا الرابط.";
+      }
+    }
+
+    verifyBtn.addEventListener("click", verifyCertificate);
+    certIdInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyCertificate();
+    });
+  </script>
+</body>
+</html>
